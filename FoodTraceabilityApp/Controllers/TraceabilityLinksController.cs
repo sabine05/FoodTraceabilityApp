@@ -19,8 +19,12 @@ public class TraceabilityLinksController : ControllerBase // Déclaration de la 
         _logger = logger; // Initialisation de la variable _logger avec l'objet logger passé en paramètre.
     }
 
+    public TraceabilityLinksController(AppDbContext context)
+    {
+        _context = context;
+    }
 
-[HttpPost] //swagger endpoint: POST /api/TraceabilityLinks
+    [HttpPost] //swagger endpoint: POST /api/TraceabilityLinks
 public async Task<ActionResult<TraceabilityLink>> CreateTraceabilityLink(TraceabilityLink traceabilityLink)// Déclaration de la méthode CreateTraceabilityLink qui prend en paramètre un objet TraceabilityLink et retourne un ActionResult de type TraceabilityLink.
 {
     var rawMaterial = await _context.RawMaterials.FindAsync(traceabilityLink.RawMaterialId);
