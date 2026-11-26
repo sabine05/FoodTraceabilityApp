@@ -3,119 +3,191 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>FoodTraceabilityApp — Interface</title>
+<title>FoodTraceabilityApp — Tableau de bord</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-<header>
-  <h1>🥗 FoodTraceabilityApp</h1>
-  <p>Interface de gestion — traçabilité agroalimentaire</p>
-</header>
+<div class="app">
 
-<div class="config">
-  <label for="apiBase">URL de l'API :</label>
-  <input type="text" id="apiBase" value="http://localhost:5029/api">
-  <button onclick="saveApiBase()">Enregistrer</button>
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="brand">
+      <span class="brand-mark">◈</span>
+      <span class="brand-name">FoodTraceability<em>App</em></span>
+    </div>
+
+    <nav class="nav">
+      <button class="nav-item active" data-view="dashboard"><span class="nav-ico">⌂</span> Tableau de bord</button>
+      <button class="nav-item" data-view="suppliers"><span class="nav-ico">▤</span> Fournisseurs</button>
+      <button class="nav-item" data-view="rawMaterials"><span class="nav-ico">⁘</span> Matières premières</button>
+      <button class="nav-item" data-view="finishedProducts"><span class="nav-ico">▢</span> Produits finis</button>
+      <button class="nav-item" data-view="links"><span class="nav-ico">⇄</span> Liens de traçabilité</button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="api-status"><span class="dot" id="apiDot"></span><span id="apiStatusText">Connexion…</span></div>
+      <button class="link-btn" id="configBtn">Configurer l'API</button>
+      <div class="config-row" id="configRow" hidden>
+        <input type="text" id="apiBase" value="http://localhost:5029/api">
+        <button class="btn-primary btn-sm" id="saveApiBtn">OK</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <header class="topbar">
+      <div>
+        <h1 id="pageTitle">Tableau de bord</h1>
+        <p id="pageSubtitle">Vue d'ensemble de la traçabilité</p>
+      </div>
+      <span class="badge">Démo locale</span>
+    </header>
+
+    <div id="globalMsg" class="msg"></div>
+
+    <!-- ============ DASHBOARD ============ -->
+    <section class="view active" id="view-dashboard">
+      <div class="stat-grid">
+        <div class="stat-card accent-blue">
+          <div class="stat-top"><span class="stat-label">Fournisseurs</span><span class="stat-ico">▤</span></div>
+          <div class="stat-value" id="stat-suppliers">–</div>
+          <div class="stat-sub">Total</div>
+        </div>
+        <div class="stat-card accent-green">
+          <div class="stat-top"><span class="stat-label">Matières premières</span><span class="stat-ico">⁘</span></div>
+          <div class="stat-value" id="stat-rawMaterials">–</div>
+          <div class="stat-sub">Lots</div>
+        </div>
+        <div class="stat-card accent-purple">
+          <div class="stat-top"><span class="stat-label">Produits finis</span><span class="stat-ico">▢</span></div>
+          <div class="stat-value" id="stat-finishedProducts">–</div>
+          <div class="stat-sub">Lots</div>
+        </div>
+        <div class="stat-card accent-amber">
+          <div class="stat-top"><span class="stat-label">Liens de traçabilité</span><span class="stat-ico">⇄</span></div>
+          <div class="stat-value" id="stat-links">–</div>
+          <div class="stat-sub">Liens</div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-head"><h2>Dernières matières premières</h2><button class="link-btn" data-goto="rawMaterials">Voir tout →</button></div>
+          <div id="dash-rawMaterials"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Traçabilité rapide</h2></div>
+          <p class="hint">Produits finis fabriqués à partir d'une matière première donnée.</p>
+          <form class="row-form" id="quickTraceForm">
+            <input type="number" id="quickTraceId" placeholder="ID matière première" min="1" required>
+            <button class="btn-primary" type="submit">Tracer</button>
+          </form>
+          <div id="quickTraceResult"></div>
+        </div>
+      </div>
+
+      <div class="two-col">
+        <div class="card">
+          <div class="card-head"><h2>Derniers produits finis</h2><button class="link-btn" data-goto="finishedProducts">Voir tout →</button></div>
+          <div id="dash-finishedProducts"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Derniers liens de traçabilité</h2><button class="link-btn" data-goto="links">Voir tout →</button></div>
+          <div id="dash-links"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ SUPPLIERS ============ -->
+    <section class="view" id="view-suppliers">
+      <div class="card">
+        <div class="card-head"><h2>Ajouter un fournisseur</h2></div>
+        <form class="grid-form" id="supplierForm">
+          <input type="text" id="sp-name" placeholder="Nom du fournisseur" required>
+          <input type="email" id="sp-email" placeholder="Email de contact" required>
+          <input type="tel" id="sp-phone" placeholder="Téléphone" required>
+          <input type="text" id="sp-address" placeholder="Adresse" required>
+          <button class="btn-primary" type="submit">Ajouter</button>
+        </form>
+      </div>
+      <div class="card"><div class="card-head"><h2>Tous les fournisseurs</h2></div><div id="list-suppliers"></div></div>
+    </section>
+
+    <!-- ============ RAW MATERIALS ============ -->
+    <section class="view" id="view-rawMaterials">
+      <div class="card">
+        <div class="card-head"><h2>Ajouter une matière première</h2></div>
+        <form class="grid-form" id="rawMaterialForm">
+          <input type="text" id="rm-name" placeholder="Nom (ex : Tomate)" required>
+          <input type="text" id="rm-batch" placeholder="N° de lot" required>
+          <label class="field-label">Réception<input type="date" id="rm-reception" required></label>
+          <label class="field-label">Péremption<input type="date" id="rm-expiry" required></label>
+          <select id="rm-status">
+            <option value="Disponible">Disponible</option>
+            <option value="Épuisé">Épuisé</option>
+            <option value="Bloqué">Bloqué</option>
+          </select>
+          <input type="number" id="rm-supplier" placeholder="ID fournisseur" required min="1">
+          <button class="btn-primary" type="submit">Ajouter</button>
+        </form>
+      </div>
+      <div class="card"><div class="card-head"><h2>Toutes les matières premières</h2></div><div id="list-rawMaterials"></div></div>
+    </section>
+
+    <!-- ============ FINISHED PRODUCTS ============ -->
+    <section class="view" id="view-finishedProducts">
+      <div class="card">
+        <div class="card-head"><h2>Ajouter un produit fini</h2></div>
+        <form class="grid-form" id="finishedProductForm">
+          <input type="text" id="fp-name" placeholder="Nom (ex : Salade composée)" required>
+          <input type="text" id="fp-batch" placeholder="N° de lot interne" required>
+          <label class="field-label">Date de production<input type="date" id="fp-date" required></label>
+          <input type="number" id="fp-qty" placeholder="Quantité" required min="0">
+          <button class="btn-primary" type="submit">Ajouter</button>
+        </form>
+      </div>
+      <div class="card"><div class="card-head"><h2>Tous les produits finis</h2></div><div id="list-finishedProducts"></div></div>
+    </section>
+
+    <!-- ============ LINKS ============ -->
+    <section class="view" id="view-links">
+      <div class="card">
+        <div class="card-head"><h2>Créer un lien de traçabilité</h2></div>
+        <form class="grid-form" id="linkForm">
+          <input type="number" id="tl-fp" placeholder="ID produit fini" required min="1">
+          <input type="number" id="tl-rm" placeholder="ID matière première" required min="1">
+          <input type="number" id="tl-qty" placeholder="Quantité utilisée" required min="0" step="any">
+          <button class="btn-primary" type="submit">Créer le lien</button>
+        </form>
+      </div>
+      <div class="two-col">
+        <div class="card">
+          <div class="card-head"><h2>Matières premières d'un produit fini</h2></div>
+          <form class="row-form" id="searchByProductForm">
+            <input type="number" id="search-fp" placeholder="ID produit fini" required min="1">
+            <button class="btn-primary" type="submit">Rechercher</button>
+          </form>
+          <div id="search-fp-result"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Produits finis d'une matière première</h2></div>
+          <form class="row-form" id="searchByMaterialForm">
+            <input type="number" id="search-rm" placeholder="ID matière première" required min="1">
+            <button class="btn-primary" type="submit">Rechercher</button>
+          </form>
+          <div id="search-rm-result"></div>
+        </div>
+      </div>
+      <div class="card"><div class="card-head"><h2>Tous les liens de traçabilité</h2></div><div id="list-links"></div></div>
+    </section>
+
+  </div>
 </div>
 
-<nav>
-  <button class="tab-btn active" data-tab="finishedProducts">Produits finis</button>
-  <button class="tab-btn" data-tab="rawMaterials">Matières premières</button>
-  <button class="tab-btn" data-tab="suppliers">Fournisseurs</button>
-  <button class="tab-btn" data-tab="traceabilityLinks">Liens de traçabilité</button>
-</nav>
-
-<main>
-  <div id="globalMsg" class="msg"></div>
-
-  <!-- FINISHED PRODUCTS -->
-  <section id="finishedProducts" class="tab-panel active">
-    <div class="card">
-      <h2>Ajouter un produit fini</h2>
-      <form class="inline-form" onsubmit="return createFinishedProduct(event)">
-        <input type="text" id="fp-name" placeholder="Nom (ex: Salade composée)" required>
-        <input type="text" id="fp-batch" placeholder="N° de lot interne" required>
-        <input type="date" id="fp-date" required>
-        <input type="number" id="fp-qty" placeholder="Quantité" required min="0">
-        <button type="submit">Ajouter</button>
-      </form>
-    </div>
-    <div class="card">
-      <h2>Liste des produits finis</h2>
-      <div id="fp-list"></div>
-    </div>
-  </section>
-
-  <!-- RAW MATERIALS -->
-  <section id="rawMaterials" class="tab-panel">
-    <div class="card">
-      <h2>Ajouter une matière première</h2>
-      <form class="inline-form" onsubmit="return createRawMaterial(event)">
-        <input type="text" id="rm-name" placeholder="Nom (ex: Tomate)" required>
-        <input type="text" id="rm-batch" placeholder="N° de lot" required>
-        <input type="date" id="rm-reception" required>
-        <input type="date" id="rm-expiry" required>
-        <select id="rm-status">
-          <option value="Disponible">Disponible</option>
-          <option value="Épuisé">Épuisé</option>
-          <option value="Bloqué">Bloqué</option>
-        </select>
-        <input type="number" id="rm-supplier" placeholder="ID fournisseur" required min="1">
-        <button type="submit">Ajouter</button>
-      </form>
-    </div>
-    <div class="card">
-      <h2>Liste des matières premières</h2>
-      <div id="rm-list"></div>
-    </div>
-  </section>
-
-  <!-- SUPPLIERS -->
-  <section id="suppliers" class="tab-panel">
-    <div class="card">
-      <h2>Ajouter un fournisseur</h2>
-      <form class="inline-form" onsubmit="return createSupplier(event)">
-        <input type="text" id="sp-name" placeholder="Nom du fournisseur" required>
-        <input type="email" id="sp-email" placeholder="Email de contact" required>
-        <input type="number" id="sp-phone" placeholder="Téléphone" required>
-        <input type="text" id="sp-address" placeholder="Adresse" required>
-        <button type="submit">Ajouter</button>
-      </form>
-    </div>
-    <div class="card">
-      <h2>Liste des fournisseurs</h2>
-      <div id="sp-list"></div>
-    </div>
-  </section>
-
-  <!-- TRACEABILITY LINKS -->
-  <section id="traceabilityLinks" class="tab-panel">
-    <div class="card">
-      <h2>Créer un lien de traçabilité</h2>
-      <form class="inline-form" onsubmit="return createLink(event)">
-        <input type="number" id="tl-fp" placeholder="ID produit fini" required min="1">
-        <input type="number" id="tl-rm" placeholder="ID matière première" required min="1">
-        <input type="number" id="tl-qty" placeholder="Quantité utilisée" required min="0" step="any">
-        <button type="submit">Créer le lien</button>
-      </form>
-    </div>
-    <div class="card">
-      <h2>Rechercher les matières premières d'un produit fini</h2>
-      <form class="inline-form" onsubmit="return searchByFinishedProduct(event)">
-        <input type="number" id="search-fp" placeholder="ID produit fini" required min="1">
-        <button type="submit">Rechercher</button>
-      </form>
-      <div id="tl-search-result"></div>
-    </div>
-    <div class="card">
-      <h2>Tous les liens de traçabilité</h2>
-      <div id="tl-list"></div>
-    </div>
-  </section>
-</main>
-
 <script src="script.js"></script>
-
 </body>
 </html>
